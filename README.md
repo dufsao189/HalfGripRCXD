@@ -1,5 +1,7 @@
 # Half Grip: RCXD
 
+<img src="RCXD/icon.png" width="96" align="right" alt="RCXD icon">
+
 A mod for **Half Grip Demo** that adds the **Possessed RC Car**, a Black Market module item. It takes one of the two module mounts on the dash, where Nitro, Magnet, Glue and Slow Motion go.
 
 ## How it works
@@ -21,11 +23,22 @@ You get one RC car per race by default. It is about the size of a car's wheel, w
 
 ## Install
 
-You need [BepInEx 5](https://github.com/BepInEx/BepInEx), [HalfGripTools](https://github.com/4l3x4nd3r0/HalfGripTools) 1.0.6 or newer, and the [Windshield Framework](https://github.com/dufsao189/HalfGripWindshieldFramework) in the game.
+You need [BepInEx 5](https://github.com/BepInEx/BepInEx), [HalfGripTools](https://github.com/4l3x4nd3r0/HalfGripTools) 1.0.6 or newer, and the **[Windshield Framework](https://github.com/dufsao189/HalfGripWindshieldFramework)**. The [HalfGripMods installer](https://github.com/4l3x4nd3r0/HalfGripMods) sets up BepInEx and HalfGripTools for you.
 
-Copy the `RCXD` folder into `BepInEx/HalfGripMods/` in the game folder, so you end up with `BepInEx/HalfGripMods/RCXD/mod.json`. HalfGripTools compiles the mod the next time the game starts. There is no DLL to download.
+**With the HalfGripMods installer (Windows):** press **+ ADD** and paste both links, one at a time:
 
-To try it straight away: enable cheats (open Settings, type `pirgflah`, Cheats tab), open the console with backtick, and give yourself the item with `giveitem possessed_rc_car`.
+```
+https://github.com/dufsao189/HalfGripWindshieldFramework
+```
+```
+https://github.com/dufsao189/HalfGripRCXD
+```
+
+**By hand (Windows, Linux, Steam Deck):** download `RCXD-<version>.zip` from the **[Releases page](https://github.com/dufsao189/HalfGripRCXD/releases/latest)**. It includes the Windshield Framework. Unzip it into `BepInEx/HalfGripMods/` in the game folder, and you should end up with `BepInEx/HalfGripMods/RCXD/mod.json` and `BepInEx/HalfGripMods/Windshield/mod.json`. HalfGripTools compiles both the next time the game starts, so there's no DLL to download.
+
+To update, replace the folders with the ones from the newest zip. To remove the mod, delete the `RCXD` folder, or switch it off in the game's mod manager.
+
+The item turns up in the shop's Black Market. To try it straight away, enable cheats (open Settings, type `pirgflah`, Cheats tab), open the console with backtick, and give yourself the item with `giveitem possessed_rc_car`.
 
 ## Settings
 
@@ -63,6 +76,7 @@ Plain C# in [`RCXD/src`](RCXD/src), compiled by HalfGripTools when the game star
 - `RcCar.cs`: the RC car on the road: driving, homing, the blast, being shot.
 - `Patches.cs`: lets the player's and enemies' bullets hit the RC car.
 - `Models.cs`, `Art.cs`, `Sfx.cs`: the 3D model, effects, pictures and sounds.
+- `art/make_icon.py`: draws the mod's icon.
 
 Compile-check without starting the game: `dotnet build tools/Check.csproj` (add `-p:GameDir=...` if the game isn't at the Linux Steam default).
 
