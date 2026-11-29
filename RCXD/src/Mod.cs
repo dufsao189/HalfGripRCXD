@@ -5,6 +5,16 @@ using UnityEngine;
 
 namespace Rcxd
 {
+	internal enum LaunchMode
+	{
+		/// <summary>By window with Windshield installed, by right-click without it.</summary>
+		Auto,
+		/// <summary>Out of an open window (needs Windshield).</summary>
+		Throw,
+		/// <summary>Right-click the toy: it's sent out on the road in front of your car.</summary>
+		RightClick
+	}
+
 	public class Mod : HalfGripMod
 	{
 		internal static ManualLogSource Log;
@@ -14,6 +24,7 @@ namespace Rcxd
 		// The item
 		internal static ConfigEntry<int> Cost;
 		internal static ConfigEntry<bool> RefillBoxes;
+		internal static ConfigEntry<LaunchMode> Launch;
 		internal static ConfigEntry<int> CarsPerRace;
 
 		// The car outside
@@ -38,6 +49,7 @@ namespace Rcxd
 
 			Cost = ctx.Config.Bind("Item", "Cost", 50, "Shop price. The Vampire Volver, also Black Market, is 50.");
 			CarsPerRace = ctx.Config.Bind("Item", "CarsPerRace", 1, "RC cars in the box at the start of each race. A new one appears a few seconds after a throw until they run out.");
+			Launch = ctx.Config.Bind("Item", "Launch", LaunchMode.Auto, "How the RC car leaves your car. Auto: thrown out of an open window when the Windshield mod is installed, otherwise right-click it to send it out in front of your car. Throw: always by window (needs Windshield). RightClick: always by right-click.");
 			RefillBoxes = ctx.Config.Bind("Item", "RefillBoxes", true, "A refill box picked up in a race summons a new RC car into an empty crate.");
 
 			// Game units: 1 unit is 1 metre. A car's wheel is about 1.5 across, a car is about 8 long and tops out near 100 a second.

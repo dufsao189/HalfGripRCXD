@@ -28,6 +28,9 @@ namespace Rcxd
 		private bool ready;
 		private bool summoning;
 
+		/// <summary>Thrown out of a window (Windshield's), or else sent out ahead of the car with a right-click.</summary>
+		internal bool ByWindow;
+
 		private static TrackManager track;
 
 		private void Start()
@@ -44,9 +47,14 @@ namespace Rcxd
 				enabled = false;
 				return;
 			}
-			if (!Windshield.Available)
+			ByWindow = Mod.Launch.Value != LaunchMode.RightClick && Windshield.Available;
+			if (Mod.Launch.Value == LaunchMode.Throw && !ByWindow)
 			{
-				Mod.Log.LogError("RCXD: Windshield is not installed (or is another version), so the RC car cannot be thrown");
+				Mod.Log.LogWarning("RCXD: Launch is set to Throw, but Windshield is not installed (or is another version): right-click the RC car instead");
+			}
+			else if (!ByWindow && Mod.DumpInfo.Value)
+			{
+				Mod.Log.LogInfo("RCXD: " + (Windshield.Available ? "Launch is set to RightClick" : "Windshield isn't installed") + ": right-click the RC car to send it out in front of your car");
 			}
 			try
 			{
@@ -108,7 +116,7 @@ namespace Rcxd
 			EffectCharge.Listen(this, EffectKind.Other, Refill);
 			if (Mod.DumpInfo.Value)
 			{
-				Mod.Log.LogInfo($"RCXD: box on mount '{Mount.name}', sprite material '{(spriteMaterial ? spriteMaterial.name : "default")}', {carsLeft} car(s), windows {(Windshield.Available ? "from Windshield" : "MISSING")}");
+				Mod.Log.LogInfo($"RCXD: box on mount '{Mount.name}', sprite material '{(spriteMaterial ? spriteMaterial.name : "default")}', {carsLeft} car(s), {(ByWindow ? "thrown out of a window (Windshield)" : "sent out by right-click")}");
 			}
 		}
 
@@ -241,9 +249,13 @@ namespace Rcxd
 			hit.sortingLayer = 5;
 			RcToy made = go.AddComponent<RcToy>();
 			made.Setup(toyRest);
+			made.Box = this;
 			toy = made;
-			// Out of a side window, over the shoulder through the rear window, or dropped through the rear-view mirror.
-			Windshield.RegisterThrowable(made, "side,toss,mirror", 0f, (pane, at, velocity) => Launch(made, pane, at, velocity));
+			if (ByWindow)
+			{
+				// Out of a side window, over the shoulder through the rear window, or dropped through the rear-view mirror.
+				Windshield.RegisterThrowable(made, "side,toss,mirror", 0f, (pane, at, velocity) => Launch(made, pane, at, velocity));
+			}
 		}
 
 		private void Update()
@@ -295,8 +307,27 @@ namespace Rcxd
 			RcCar.Spawn(at, velocity);
 			if (Mod.DumpInfo.Value)
 			{
-				Mod.Log.LogInfo($"RCXD: thrown out through the {pane}, {carsLeft} left");
+				Mod.Log.LogInfo($"RCXD: out through the {pane}, {carsLeft} left");
 			}
+		}
+
+		/// <summary>Without windows to throw it from (no Windshield): a right-click on the toy sends it out on the road just ahead
+		/// of the car, going a little faster than you.</summary>
+		internal void RightClicked(RcToy clicked)
+		{
+			if (ByWindow || clicked == null || clicked != toy || summoning || !RaceLive())
+			{
+				return;
+			}
+			CarControllerNew car = RcCar.PlayerCar();
+			if (car == null)
+			{
+				return;
+			}
+			Vector3 forward = car.transform.forward;
+			Vector3 carVelocity = car.rb != null ? car.rb.linearVelocity : Vector3.zero;
+			Vector3 at = car.transform.position + forward * 7f + Vector3.up * 1f;
+			Launch(clicked, "front of the car (right-click)", at, carVelocity + forward * 8f);
 		}
 
 		/// <summary>Takes everything the box made out of the cockpit (mods switching off).</summary>
@@ -317,6 +348,7 @@ namespace Rcxd
 	/// </summary>
 	internal class RcToy : FallingObject
 	{
+		internal RcBox Box;
 		private Vector3 rest;
 		private float freeSince = -1f;
 
@@ -338,6 +370,16 @@ namespace Rcxd
 			breakOffForce = 0.25f;
 			ResetRestPose(rest, Quaternion.identity);
 			Stick();
+		}
+
+		// The game's hand sends right-clicks to what it holds or hovers over.
+		protected override void OnRightClick()
+		{
+			base.OnRightClick();
+			if (Box != null)
+			{
+				Box.RightClicked(this);
+			}
 		}
 
 		protected override void Update()

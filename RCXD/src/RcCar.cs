@@ -65,7 +65,7 @@ namespace Rcxd
 
 		private static CarControllerNew cachedPlayer;
 
-		private static CarControllerNew PlayerCar()
+		internal static CarControllerNew PlayerCar()
 		{
 			if (cachedPlayer != null && cachedPlayer.isActiveAndEnabled)
 			{

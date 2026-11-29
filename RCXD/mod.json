@@ -1,13 +1,10 @@
 {
   "id": "rcxd",
   "name": "RCXD",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "author": "dufsao189",
-  "description": "A Black Market module: wind down a window (or shoot it out) and throw a possessed RC car out of it. It hunts the nearest driver and blows up on contact. Mind your own car. Needs Windshield.",
+  "description": "A Black Market module: throw a possessed RC car out of your window (with the Windshield mod), or right-click it to send it out ahead of you. It hunts the nearest driver and blows up on contact. Mind your own car.",
   "icon": "icon.png",
-  "requires": [
-    "windshield"
-  ],
   "gameVersion": "0.419",
   "tools": "1.0.6"
 }
