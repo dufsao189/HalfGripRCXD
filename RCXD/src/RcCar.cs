@@ -40,32 +40,26 @@ namespace Rcxd
 		private Transform[] wheels;
 		private AudioSource motor;
 
-		/// <summary>Throws a new RC car out of the player's car, on its left (-1) or right (1). <paramref name="flick"/> is how fast the toy was moving.</summary>
-		public static void Spawn(int side, float flick)
+		/// <summary>A new RC car outside the player's car at <paramref name="at"/>, flying at <paramref name="velocity"/> (from the Windshield Framework).</summary>
+		public static void Spawn(Vector3 at, Vector3 velocity)
 		{
 			CarControllerNew player = PlayerCar();
-			if (player == null)
-			{
-				Mod.Log.LogWarning("RCXD: no player car found to throw the RC car out of");
-				return;
-			}
-			Transform car = player.transform;
-			Vector3 carVelocity = player.rb != null ? player.rb.linearVelocity : Vector3.zero;
 			float len = Mathf.Max(0.3f, Mod.Size.Value);
+			Vector3 forward = player != null ? player.transform.forward : Flat(velocity, Vector3.up);
 
 			var go = new GameObject("RCXD");
-			go.transform.position = car.position + car.right * (side * 3.4f) + car.up * 1.4f;
-			go.transform.rotation = Quaternion.LookRotation(car.forward, Vector3.up);
+			go.transform.position = at;
+			go.transform.rotation = Quaternion.LookRotation(Flat(forward, Vector3.up), Vector3.up);
 			var rc = go.AddComponent<RcCar>();
 			rc.length = len;
-			rc.velocity = carVelocity + car.right * (side * (5f + Mathf.Clamp(flick, 0f, 20f) * 0.4f)) + Vector3.up * 3f;
-			rc.heading = Flat(car.forward, Vector3.up);
-			rc.speed = Vector3.Dot(carVelocity, rc.heading);
+			rc.velocity = velocity;
+			rc.heading = Flat(forward, Vector3.up);
+			rc.speed = Vector3.Dot(velocity, rc.heading);
 			rc.track = Object.FindFirstObjectByType<TrackManager>();
 			rc.Build();
 			if (Mod.DumpInfo.Value)
 			{
-				Mod.Log.LogInfo($"RCXD: out on the road at {go.transform.position}, {carVelocity.magnitude:0} u/s, {(rc.track != null ? rc.track.Enemies.Count : 0)} enemies in the race");
+				Mod.Log.LogInfo($"RCXD: out on the road at {at}, {velocity.magnitude:0} u/s, {(rc.track != null ? rc.track.Enemies.Count : 0)} enemies in the race");
 			}
 		}
 
@@ -431,7 +425,9 @@ namespace Rcxd
 				: 0;
 			for (int i = 0; i < count; i++)
 			{
-				if (Touches(hits[i].collider, hits[i].point))
+				// A cast that starts already touching reports no point (zero): the blast goes off where the car is.
+				Vector3 point = hits[i].distance > 0f ? hits[i].point : to;
+				if (Touches(hits[i].collider, point))
 				{
 					return true;
 				}

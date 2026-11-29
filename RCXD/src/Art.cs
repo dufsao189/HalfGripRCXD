@@ -19,9 +19,6 @@ namespace Rcxd
 		public static readonly Color32 Eye = new Color32(255, 214, 64, 255);
 		public static readonly Color32 Wood = new Color32(70, 42, 30, 255);
 		public static readonly Color32 WoodDark = new Color32(44, 26, 20, 255);
-		public static readonly Color32 Glass = new Color32(170, 210, 230, 70);
-		public static readonly Color32 GlassShine = new Color32(235, 248, 255, 130);
-		public static readonly Color32 Frame = new Color32(30, 28, 30, 255);
 
 		private sealed class Canvas
 		{
@@ -189,64 +186,6 @@ namespace Rcxd
 			c.Line(12.5f, 3f, 19.5f, 10f, 1.2f, RedDark);
 			c.Line(12.5f, 10f, 19.5f, 3f, 1.2f, RedDark);
 			return Make(c, "rcxd_box", width, new Vector2(0.5f, 0f));
-		}
-
-		/// <summary>A window crank seen face on: a round boss, an arm and a knob. Pivot at the boss, so it turns about it.</summary>
-		public static Sprite Crank(float diameter)
-		{
-			var c = new Canvas(32, 32);
-			c.Line(16, 16, 27, 25, 4f, Grey);
-			c.Line(16, 16, 27, 25, 2f, Light);
-			c.Disc(16, 16, 6f, Frame);
-			c.Disc(16, 16, 4.5f, Grey);
-			c.Disc(16, 16, 1.5f, Frame);
-			c.Disc(27, 25, 4f, Black);
-			c.Disc(26.4f, 25.6f, 2f, RedDark);
-			return Make(c, "rcxd_crank", diameter, new Vector2(0.5f, 0.5f));
-		}
-
-		/// <summary>The glass of a side window, stretched to fit. Pivot at the bottom, so it shrinks downwards as it winds down.</summary>
-		public static Sprite GlassPane()
-		{
-			var c = new Canvas(8, 32);
-			c.Rect(0, 0, 7, 31, Glass);
-			// Two diagonal glints
-			for (int y = 0; y < 32; y++)
-			{
-				c.Set((y / 4) % 8, y, GlassShine);
-				c.Set((y / 4 + 3) % 8, y, (y % 3 == 0) ? GlassShine : Glass);
-			}
-			return Make(c, "rcxd_glass", 1f, new Vector2(0.5f, 0f));
-		}
-
-		/// <summary>The jagged teeth of glass left in the frame after it is shot out. Pivot at the bottom.</summary>
-		public static Sprite Shards()
-		{
-			var c = new Canvas(8, 32);
-			int[] teeth = { 6, 3, 9, 4, 11, 2, 7, 5 };
-			for (int x = 0; x < 8; x++)
-			{
-				c.Rect(x, 0, x, teeth[x], Glass);
-				c.Set(x, teeth[x], GlassShine);
-			}
-			// A few cracks in what's left
-			c.Set(2, 2, GlassShine);
-			c.Set(5, 1, GlassShine);
-			return Make(c, "rcxd_shards", 1f, new Vector2(0.5f, 0f));
-		}
-
-		private static Sprite white;
-
-		/// <summary>A 1x1 white sprite, one unit across, centred: stretched and tinted for window frames.</summary>
-		public static Sprite White()
-		{
-			if (white == null)
-			{
-				var c = new Canvas(4, 4);
-				c.Rect(0, 0, 3, 3, new Color32(255, 255, 255, 255));
-				white = Make(c, "rcxd_white", 1f, new Vector2(0.5f, 0.5f));
-			}
-			return white;
 		}
 
 		private static Texture2D softDisc;
