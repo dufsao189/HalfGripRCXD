@@ -6,7 +6,7 @@ namespace Rcxd
 {
 	/// <summary>
 	/// What the item fits into the cockpit. The game puts one of these on a module mount at the start of each race (it is the
-	/// item's interior prefab). It builds the crate with the RC car in it. The windows are the Windshield Framework's: the toy is
+	/// item's interior prefab). It builds the crate with the RC car in it. The windows are Windshield's: the toy is
 	/// registered with it as a throwable, and the framework says when it has gone out of the car, where and how fast.
 	/// </summary>
 	internal class RcBox : MonoBehaviour
@@ -46,7 +46,7 @@ namespace Rcxd
 			}
 			if (!Windshield.Available)
 			{
-				Mod.Log.LogError("RCXD: the Windshield Framework is not installed (or is another version), so the RC car cannot be thrown");
+				Mod.Log.LogError("RCXD: Windshield is not installed (or is another version), so the RC car cannot be thrown");
 			}
 			try
 			{
@@ -108,7 +108,7 @@ namespace Rcxd
 			EffectCharge.Listen(this, EffectKind.Other, Refill);
 			if (Mod.DumpInfo.Value)
 			{
-				Mod.Log.LogInfo($"RCXD: box on mount '{Mount.name}', sprite material '{(spriteMaterial ? spriteMaterial.name : "default")}', {carsLeft} car(s), windows {(Windshield.Available ? "from the Windshield Framework" : "MISSING")}");
+				Mod.Log.LogInfo($"RCXD: box on mount '{Mount.name}', sprite material '{(spriteMaterial ? spriteMaterial.name : "default")}', {carsLeft} car(s), windows {(Windshield.Available ? "from Windshield" : "MISSING")}");
 			}
 		}
 
@@ -313,7 +313,7 @@ namespace Rcxd
 
 	/// <summary>
 	/// The RC car in the cockpit. It sits stuck in its crate until it is pulled out, then it is carried like a magazine. The
-	/// Windshield Framework watches it for a throw out of an open window; dropped anywhere else, it goes back into its crate.
+	/// Windshield watches it for a throw out of an open window; dropped anywhere else, it goes back into its crate.
 	/// </summary>
 	internal class RcToy : FallingObject
 	{

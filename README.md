@@ -6,7 +6,7 @@ A mod for **Half Grip Demo** that adds the **Possessed RC Car**, a Black Market 
 
 ## How it works
 
-RCXD needs the [Half Grip Windshield Framework](https://github.com/dufsao189/HalfGripWindshieldFramework), which makes your car's windows real glass.
+RCXD needs [Windshield](https://github.com/dufsao189/HalfGripWindshield), which makes your car's windows real glass.
 
 1. **Open a window.** Wind a front window down with the crank on its door, or shoot the glass out. Shooting out your own glass costs your car 5 HP per window.
 2. **Throw the car out.** Pull the RC car out of its crate on the dash, then:
@@ -25,18 +25,18 @@ The crate stays on the dash once the car is gone. **Pick up a refill box** on th
 
 ## Install
 
-You need [BepInEx 5](https://github.com/BepInEx/BepInEx), [HalfGripTools](https://github.com/4l3x4nd3r0/HalfGripTools) 1.0.6 or newer, and the **[Windshield Framework](https://github.com/dufsao189/HalfGripWindshieldFramework)**. The [HalfGripMods installer](https://github.com/4l3x4nd3r0/HalfGripMods) sets up BepInEx and HalfGripTools for you.
+You need [BepInEx 5](https://github.com/BepInEx/BepInEx), [HalfGripTools](https://github.com/4l3x4nd3r0/HalfGripTools) 1.0.6 or newer, and **[Windshield](https://github.com/dufsao189/HalfGripWindshield)**. The [HalfGripMods installer](https://github.com/4l3x4nd3r0/HalfGripMods) sets up BepInEx and HalfGripTools for you.
 
 **With the HalfGripMods installer (Windows):** press **+ ADD** and paste both links, one at a time:
 
 ```
-https://github.com/dufsao189/HalfGripWindshieldFramework
+https://github.com/dufsao189/HalfGripWindshield
 ```
 ```
 https://github.com/dufsao189/HalfGripRCXD
 ```
 
-**By hand (Windows, Linux, Steam Deck):** download `RCXD-<version>.zip` from the **[Releases page](https://github.com/dufsao189/HalfGripRCXD/releases/latest)**. It includes the Windshield Framework. Unzip it into `BepInEx/HalfGripMods/` in the game folder, and you should end up with `BepInEx/HalfGripMods/RCXD/mod.json` and `BepInEx/HalfGripMods/Windshield/mod.json`. HalfGripTools compiles both the next time the game starts, so there's no DLL to download.
+**By hand (Windows, Linux, Steam Deck):** download `RCXD-<version>.zip` from the **[Releases page](https://github.com/dufsao189/HalfGripRCXD/releases/latest)**. It includes Windshield. Unzip it into `BepInEx/HalfGripMods/` in the game folder, and you should end up with `BepInEx/HalfGripMods/RCXD/mod.json` and `BepInEx/HalfGripMods/Windshield/mod.json`. HalfGripTools compiles both the next time the game starts, so there's no DLL to download.
 
 To update, replace the folders with the ones from the newest zip. To remove the mod, delete the `RCXD` folder, or switch it off in the game's mod manager.
 
@@ -66,7 +66,7 @@ All the numbers are in `BepInEx/config/halfgrip.rcxd.cfg`.
 ## Good to know
 
 - It does nothing in Multiplayer rooms.
-- The windows, cranks and glass are the Windshield Framework's; its settings are in `halfgrip.windshield.cfg`.
+- The windows, cranks and glass are Windshield's; its settings are in `halfgrip.windshield.cfg`.
 - All the art and sounds are drawn and synthesised in code. The mod ships no image or audio files.
 
 ## The code
@@ -75,7 +75,7 @@ Plain C# in [`RCXD/src`](RCXD/src), compiled by HalfGripTools when the game star
 
 - `RcItem.cs`: the item, cloned from the game's Magnet.
 - `Cockpit.cs`: the crate and the toy you throw.
-- `WindshieldShim.cs`: the Windshield Framework's shim, copied unchanged from its repo.
+- `WindshieldShim.cs`: Windshield's shim, copied unchanged from its repo.
 - `RcCar.cs`: the RC car on the road: driving, homing, the blast, being shot.
 - `Patches.cs`: lets the player's and enemies' bullets hit the RC car.
 - `Models.cs`, `Art.cs`, `Sfx.cs`: the 3D model, effects, pictures and sounds.

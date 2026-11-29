@@ -1,5 +1,5 @@
-"""Draws RCXD/icon.png: the Possessed RC Car (the same pixel car as the item card) under a glowing pentagram, on a 32x32
-grid scaled 4x to 128x128. Run: python make_icon.py <out.png>   (needs Pillow)"""
+"""Draws RCXD/icon.png: the Possessed RC Car (the same pixel car as the item card) summoned in a burst of fire, under a
+glowing pentagram, on a 32x32 grid scaled 4x to 128x128. Run: python make_icon.py <out.png>   (needs Pillow)"""
 import math, sys
 from PIL import Image
 
@@ -20,6 +20,23 @@ GLOW = (255, 120, 40, 255)
 def put(x, y, c):
     if 0 <= x < N and 0 <= y < N:
         px[x, y] = c
+
+# Summoning fire behind the car: tongues of flame, the same colours as the in-game summon
+CORE = (255, 226, 96, 255)
+MID = (246, 128, 32, 255)
+OUTER = (196, 44, 22, 255)
+TIP = (112, 16, 16, 255)
+for (fx, base, h, w) in ((3.5, 29, 11, 2.6), (8, 28, 17, 3.4), (13, 27, 13, 2.8), (18.5, 27, 15, 3.0), (24, 28, 18, 3.4), (28.5, 29, 10, 2.4)):
+    for y in range(N):
+        up = (base - y) / h
+        if not (0 <= up <= 1):
+            continue
+        half = w * (1 - up) ** 0.75 * (1 + 0.2 * math.sin(y * 0.9 + fx))
+        sway = 0.8 * math.sin(y * 0.6 + fx) * up
+        for x in range(N):
+            d = abs(x + 0.5 - fx - sway) / max(0.01, half)
+            if d <= 1:
+                px[x, y] = TIP if up > 0.78 else CORE if d < 0.38 and up < 0.5 else MID if d < 0.7 and up < 0.68 else OUTER
 
 # Pentagram, top: a glowing ring and star
 cx, cy, r = 16, 9.5, 8
