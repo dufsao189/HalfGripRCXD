@@ -1,6 +1,6 @@
 using HalfGripTools;
 using UnityEngine;
-using WindshieldFramework.Shim;
+using HalfGripWindshield.Shim;
 
 namespace Rcxd
 {

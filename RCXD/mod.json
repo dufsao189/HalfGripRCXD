@@ -1,7 +1,7 @@
 {
   "id": "rcxd",
   "name": "RCXD",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "author": "dufsao189",
   "description": "A Black Market module: wind down a window (or shoot it out) and throw a possessed RC car out of it. It hunts the nearest driver and blows up on contact. Mind your own car. Needs Windshield.",
   "icon": "icon.png",
