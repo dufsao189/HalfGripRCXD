@@ -26,6 +26,7 @@ namespace Rcxd
 		private int carsLeft;
 		private float respawnAt = -1f;
 		private bool ready;
+		private bool summoning;
 
 		private static TrackManager track;
 
@@ -102,6 +103,9 @@ namespace Rcxd
 			{
 				SpawnToy();
 			}
+			// The game's refill boxes on the road: an empty crate takes one and summons a new car. The crate counts as an "other"
+			// item, so it's offered the boxes that top up everything or a random item, not the ammo or health ones.
+			EffectCharge.Listen(this, EffectKind.Other, Refill);
 			if (Mod.DumpInfo.Value)
 			{
 				Mod.Log.LogInfo($"RCXD: box on mount '{Mount.name}', sprite material '{(spriteMaterial ? spriteMaterial.name : "default")}', {carsLeft} car(s), windows {(Windshield.Available ? "from the Windshield Framework" : "MISSING")}");
@@ -124,6 +128,103 @@ namespace Rcxd
 			sr.sortingLayerID = sortingLayerId;
 			sr.sortingOrder = 0;
 			return sr;
+		}
+
+		// A refill box: a new car if the crate is empty. Returns how much of the refill it took (1, or 0 to leave it for others).
+		private float Refill(float fraction)
+		{
+			if (!ready || !Mod.RefillBoxes.Value || fraction <= 0f || toy != null || summoning || respawnAt >= 0f || !RaceLive())
+			{
+				return 0f;
+			}
+			carsLeft++;
+			Summon();
+			Signals.Emit(new EffectRecharged { kind = EffectKind.Other, amount = 1f });
+			if (Mod.DumpInfo.Value)
+			{
+				Mod.Log.LogInfo($"RCXD: a refill box summoned a new RC car, {carsLeft} left");
+			}
+			return 1f;
+		}
+
+		/// <summary>The car rises out of the crate in a burst of fire, and can be grabbed once it's fully there.</summary>
+		private void Summon()
+		{
+			SpawnToy();
+			if (toy == null)
+			{
+				return;
+			}
+			summoning = true;
+			toy.canBeGrabbed = false;
+			SoundController.PlaySound2D(Sfx.Summon, gameObject, 0.8f);
+			StartCoroutine(SummonFire(toy));
+		}
+
+		private System.Collections.IEnumerator SummonFire(RcToy made)
+		{
+			const float Seconds = 1.1f;
+			Sprite[] frames = Art.Flames(0.5f);
+			// Five tongues of fire across the crate, alternately behind and in front of the car.
+			var fire = new SpriteRenderer[5];
+			for (int i = 0; i < fire.Length; i++)
+			{
+				float x = Mathf.Lerp(-0.72f, 0.72f, i / (fire.Length - 1f));
+				float z = i % 2 == 0 ? frontZ * 1.4f : frontZ * 0.6f;
+				fire[i] = AddSprite(transform, "Summon fire", frames[i % frames.Length], new Vector3(x, 0.55f, z));
+			}
+			Transform look = made != null ? made.transform.Find("Sprite") : null;
+			SpriteRenderer lookRenderer = look != null ? look.GetComponent<SpriteRenderer>() : null;
+			float t = 0f;
+			while (t < Seconds)
+			{
+				t += Time.deltaTime;
+				float k = Mathf.Clamp01(t / Seconds);
+				// The fire: up fast, flickering, then dying down.
+				float height = Mathf.Sin(Mathf.Clamp01(k * 1.25f) * Mathf.PI);
+				int frame = Mathf.FloorToInt(t * 14f);
+				for (int i = 0; i < fire.Length; i++)
+				{
+					if (fire[i] == null)
+					{
+						continue;
+					}
+					fire[i].sprite = frames[(frame + i) % frames.Length];
+					float flicker = 0.85f + 0.15f * Mathf.Sin(t * 31f + i * 2.1f);
+					fire[i].transform.localScale = new Vector3(1f + 0.15f * (i % 2), Mathf.Max(0.01f, height * flicker * (1.4f + 0.3f * (i % 3))), 1f);
+				}
+				// The car: comes up out of the flames, charred black, glowing, then its own colours, with a little bounce.
+				if (look != null)
+				{
+					float grow = Mathf.Clamp01((k - 0.25f) / 0.45f);
+					float s = grow <= 0f ? 0.01f : 1f + 0.18f * Mathf.Sin(grow * Mathf.PI) * (1f - grow);
+					look.localScale = Vector3.one * Mathf.Max(0.01f, grow < 1f ? Mathf.SmoothStep(0f, 1f, grow) * s : 1f);
+					look.localPosition = new Vector3(0f, -0.35f * (1f - Mathf.SmoothStep(0f, 1f, grow)), 0f);
+					if (lookRenderer != null)
+					{
+						float burn = Mathf.Clamp01(1f - (k - 0.45f) / 0.5f);
+						lookRenderer.color = Color.Lerp(Color.white, new Color(1f, 0.45f, 0.25f), burn);
+					}
+				}
+				yield return null;
+			}
+			foreach (SpriteRenderer f in fire)
+			{
+				if (f != null)
+				{
+					Destroy(f.gameObject);
+				}
+			}
+			if (look != null)
+			{
+				look.localScale = Vector3.one;
+				look.localPosition = Vector3.zero;
+			}
+			if (lookRenderer != null)
+			{
+				lookRenderer.color = Color.white;
+			}
+			summoning = false;
 		}
 
 		private void SpawnToy()
@@ -153,12 +254,12 @@ namespace Rcxd
 			}
 			if (toy != null)
 			{
-				toy.canBeGrabbed = RaceLive();
+				toy.canBeGrabbed = RaceLive() && !summoning;
 			}
 			if (respawnAt >= 0f && Time.time >= respawnAt)
 			{
 				respawnAt = -1f;
-				SpawnToy();
+				Summon();
 			}
 		}
 

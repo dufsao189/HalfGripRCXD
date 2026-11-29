@@ -21,6 +21,8 @@ RCXD needs the [Half Grip Windshield Framework](https://github.com/dufsao189/Hal
 
 You get one RC car per race by default. It is about the size of a car's wheel, which makes it hard to see and hard to shoot.
 
+The crate stays on the dash once the car is gone. **Pick up a refill box** on the road and a new RC car is summoned into it, rising out of the crate in a burst of fire. A crate that still has its car leaves the refill for your other items.
+
 ## Install
 
 You need [BepInEx 5](https://github.com/BepInEx/BepInEx), [HalfGripTools](https://github.com/4l3x4nd3r0/HalfGripTools) 1.0.6 or newer, and the **[Windshield Framework](https://github.com/dufsao189/HalfGripWindshieldFramework)**. The [HalfGripMods installer](https://github.com/4l3x4nd3r0/HalfGripMods) sets up BepInEx and HalfGripTools for you.
@@ -48,6 +50,7 @@ All the numbers are in `BepInEx/config/halfgrip.rcxd.cfg`.
 |---|---|---|
 | Item / Cost | 50 | Shop price (the Vampire Volver is 50) |
 | Item / CarsPerRace | 1 | RC cars per race |
+| Item / RefillBoxes | true | A refill box picked up in a race summons a new RC car into an empty crate |
 | RC Car / Size | 1.5 | Length in game units (a wheel is about 1.5 across) |
 | RC Car / MaxSpeed | 130 | Units per second (cars top out near 100) |
 | RC Car / Acceleration | 90 | Speed gained per second |

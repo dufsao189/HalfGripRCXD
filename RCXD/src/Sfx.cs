@@ -10,7 +10,7 @@ namespace Rcxd
 	{
 		private const int Rate = 44100;
 
-		private static AudioClip click, shatter, pop, boom, motor, thunk;
+		private static AudioClip click, shatter, pop, boom, motor, thunk, summon;
 
 		// A fixed seed: the same sounds every time.
 		private static System.Random rng = new System.Random(1337);
@@ -47,6 +47,16 @@ namespace Rcxd
 
 		/// <summary>The RC car shot dead: a small crack.</summary>
 		public static AudioClip Pop => pop ??= Make("rcxd_pop", 0.35f, t => Noise() * Mathf.Exp(-t * 18f) * 0.8f + Mathf.Sin(t * 2f * Mathf.PI * 90f) * Mathf.Exp(-t * 14f) * 0.5f);
+
+		/// <summary>The car summoned into its crate: a rising roar of fire, a crackle, and a low thump as it lands.</summary>
+		public static AudioClip Summon => summon ??= Make("rcxd_summon", 1.2f, t =>
+		{
+			float swell = Mathf.Clamp01(t / 0.6f) * Mathf.Exp(-Mathf.Max(0f, t - 0.6f) * 6f);
+			float roar = Noise() * swell * 0.55f + Mathf.Sin(t * 2f * Mathf.PI * (70f + 140f * t)) * swell * 0.35f;
+			float crackle = Noise() > 0.93f ? Noise() * 0.5f * swell : 0f;
+			float land = t > 0.62f ? Mathf.Sin((t - 0.62f) * 2f * Mathf.PI * 60f) * Mathf.Exp(-(t - 0.62f) * 14f) * 0.7f : 0f;
+			return roar + crackle + land;
+		});
 
 		/// <summary>A blast, if no enemy is around to lend its own.</summary>
 		public static AudioClip Boom => boom ??= Make("rcxd_boom", 1.6f, t =>

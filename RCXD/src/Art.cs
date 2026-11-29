@@ -188,6 +188,47 @@ namespace Rcxd
 			return Make(c, "rcxd_box", width, new Vector2(0.5f, 0f));
 		}
 
+		private static Sprite[] flames;
+
+		/// <summary>A tongue of fire in four frames, for the car being summoned into its crate. Pivot at the bottom middle.</summary>
+		public static Sprite[] Flames(float width)
+		{
+			if (flames != null)
+			{
+				return flames;
+			}
+			var core = new Color32(255, 226, 96, 255);
+			var mid = new Color32(246, 128, 32, 255);
+			var outer = new Color32(196, 44, 22, 255);
+			var tip = new Color32(112, 16, 16, 255);
+			const int w = 12, h = 20;
+			flames = new Sprite[4];
+			for (int f = 0; f < flames.Length; f++)
+			{
+				var c = new Canvas(w, h);
+				for (int y = 0; y < h; y++)
+				{
+					float up = y / (float)h;
+					float half = 5.6f * Mathf.Pow(1f - up, 0.75f) * (1f + 0.22f * Mathf.Sin(y * 0.9f + f * 1.7f));
+					float sway = 1.4f * Mathf.Sin(y * 0.45f + f * 1.57f) * up;
+					for (int x = 0; x < w; x++)
+					{
+						float d = Mathf.Abs(x + 0.5f - w / 2f - sway) / Mathf.Max(0.01f, half);
+						if (d > 1f)
+						{
+							continue;
+						}
+						Color32 col = up > 0.78f ? tip : d < 0.38f && up < 0.55f ? core : d < 0.7f && up < 0.7f ? mid : outer;
+						c.Set(x, y, col);
+					}
+				}
+				// A spark breaking off above the flame, a different place each frame.
+				c.Set(3 + f * 2 % 7, h - 1 - f % 2, f % 2 == 0 ? mid : tip);
+				flames[f] = Make(c, "rcxd_flame" + f, width, new Vector2(0.5f, 0f));
+			}
+			return flames;
+		}
+
 		private static Texture2D softDisc;
 
 		/// <summary>A soft round blob for explosion and smoke particles.</summary>
