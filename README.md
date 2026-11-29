@@ -21,7 +21,7 @@ RCXD needs the [Half Grip Windshield Framework](https://github.com/dufsao189/Hal
 
 You get one RC car per race by default. It is about the size of a car's wheel, which makes it hard to see and hard to shoot.
 
-The crate stays on the dash once the car is gone. **Pick up a refill box** on the road and a new RC car is summoned into it, rising out of the crate in a burst of fire. A crate that still has its car leaves the refill for your other items.
+The crate stays on the dash once the car is gone. **Pick up a refill box** on the road and a new RC car is summoned into it, rising out of the crate in a burst of fire. A crate that still has its car leaves the refill for your other items. To try it without hunting for a box, type `refill` in the game's dev console (needs cheats on).
 
 ## Install
 
