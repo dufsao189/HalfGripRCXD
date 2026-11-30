@@ -31,11 +31,11 @@ namespace Rcxd
 
 			GenericUpgrade made = Mod.Ctx.Items.Clone(magnet, ItemId);
 			made.description = "Possessed RC Car\n<color=#7e7e7e>It giggles when you aren't looking</color>\n<color=#6fb7b4>Hunts the nearest driver and blows up on contact. It doesn't care whose car it is</color>";
-			bool windows = Mod.Launch.Value != LaunchMode.RightClick && WindshieldInstalled();
+			bool windows = Mod.Launch.Value != LaunchMode.RightClick && SlapPack.Installed;
 			made.secondaryDescription = windows
-				? "Wind a side window down with its crank, or shoot the glass out (costs 5 HP). One shot kills the car."
+				? "Wind a door window down with its crank (Slap Pack) and throw it out. One shot kills the car."
 				: "Right-click it in its crate and it's out on the road ahead of you. One shot kills the car.";
-			made.interaction = windows ? "Grab it from the box and throw it out of an open window" : "Right-click it to send it out in front of your car";
+			made.interaction = windows ? "Grab it from the box and throw it out of a wound-down window" : "Right-click it to send it out in front of your car";
 			made.tier = ItemTier.BlackMarket;
 			made.cost = Mathf.Max(1, Mod.Cost.Value);
 			made.disabled = false;
@@ -55,20 +55,6 @@ namespace Rcxd
 			}
 			Mod.Log.LogInfo($"Created Possessed RC Car from '{magnet.name}' ({magnet.id}): Black Market, ${made.cost}, module slot");
 			return made;
-		}
-
-		// Whether the Windshield mod is loaded, looked up afresh: the shim remembers its first answer, and the shop card can be
-		// made before every mod has loaded.
-		private static bool WindshieldInstalled()
-		{
-			foreach (System.Reflection.Assembly a in System.AppDomain.CurrentDomain.GetAssemblies())
-			{
-				if (a.GetType("HalfGripWindshield.Api", false) != null)
-				{
-					return true;
-				}
-			}
-			return false;
 		}
 
 		// The game instantiates the interior prefab under a module mount. The template sits under an inactive holder, so it never

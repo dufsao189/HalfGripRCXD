@@ -5,8 +5,7 @@ namespace Rcxd
 {
 	// Every gun the player fires (revolver, SMG, shotguns, and the guns of other mods built on them) sends each bullet through
 	// Gun.FireRay. Before the game traces the bullet we check for an RC car nearer than whatever the bullet would hit: the game
-	// cannot see it, it is not a physics body. The game's own shot then goes on as normal. (Window glass is the Windshield
-	// Framework's business.)
+	// cannot see it, it is not a physics body. The game's own shot then goes on as normal.
 	[HarmonyPatch(typeof(Gun), "FireRay")]
 	internal static class PlayerShotPatch
 	{

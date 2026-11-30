@@ -1,13 +1,12 @@
 using HalfGripTools;
 using UnityEngine;
-using HalfGripWindshield.Shim;
 
 namespace Rcxd
 {
 	/// <summary>
 	/// What the item fits into the cockpit. The game puts one of these on a module mount at the start of each race (it is the
-	/// item's interior prefab). It builds the crate with the RC car in it. The windows are Windshield's: the toy is
-	/// registered with it as a throwable, and the framework says when it has gone out of the car, where and how fast.
+	/// item's interior prefab). It builds the crate with the RC car in it. The windows are Slap Pack's: a
+	/// <see cref="WindowThrow"/> on the toy says when it has gone out of one of its wound-down door windows, where and how fast.
 	/// </summary>
 	internal class RcBox : MonoBehaviour
 	{
@@ -28,8 +27,12 @@ namespace Rcxd
 		private bool ready;
 		private bool summoning;
 
-		/// <summary>Thrown out of a window (Windshield's), or else sent out ahead of the car with a right-click.</summary>
+		/// <summary>Thrown out of a window (Slap Pack's), or else sent out ahead of the car with a right-click.</summary>
 		internal bool ByWindow;
+
+		/// <summary>Right now there are no windows to throw it from: Slap Pack isn't fitted to this car (a custom body like the
+		/// Dacia, or its windows switched off), so a right-click sends it out instead.</summary>
+		private bool NoWindowsNow => !ByWindow || SlapPack.Windows().Count == 0;
 
 		private static TrackManager track;
 
@@ -47,14 +50,15 @@ namespace Rcxd
 				enabled = false;
 				return;
 			}
-			ByWindow = Mod.Launch.Value != LaunchMode.RightClick && Windshield.Available;
+			SlapPack.Forget();
+			ByWindow = Mod.Launch.Value != LaunchMode.RightClick && SlapPack.Installed;
 			if (Mod.Launch.Value == LaunchMode.Throw && !ByWindow)
 			{
-				Mod.Log.LogWarning("RCXD: Launch is set to Throw, but Windshield is not installed (or is another version): right-click the RC car instead");
+				Mod.Log.LogWarning("RCXD: Launch is set to Throw, but Slap Pack is not installed (or is a version RCXD can't read): right-click the RC car instead");
 			}
 			else if (!ByWindow && Mod.DumpInfo.Value)
 			{
-				Mod.Log.LogInfo("RCXD: " + (Windshield.Available ? "Launch is set to RightClick" : "Windshield isn't installed") + ": right-click the RC car to send it out in front of your car");
+				Mod.Log.LogInfo("RCXD: " + (SlapPack.Installed ? "Launch is set to RightClick" : "Slap Pack isn't installed") + ": right-click the RC car to send it out in front of your car");
 			}
 			try
 			{
@@ -116,7 +120,7 @@ namespace Rcxd
 			EffectCharge.Listen(this, EffectKind.Other, Refill);
 			if (Mod.DumpInfo.Value)
 			{
-				Mod.Log.LogInfo($"RCXD: box on mount '{Mount.name}', sprite material '{(spriteMaterial ? spriteMaterial.name : "default")}', {carsLeft} car(s), {(ByWindow ? "thrown out of a window (Windshield)" : "sent out by right-click")}");
+				Mod.Log.LogInfo($"RCXD: box on mount '{Mount.name}', sprite material '{(spriteMaterial ? spriteMaterial.name : "default")}', {carsLeft} car(s), {(ByWindow ? "thrown out of a door window (Slap Pack), or right-clicked on a car Slap Pack skips" : "sent out by right-click")}");
 			}
 		}
 
@@ -253,8 +257,10 @@ namespace Rcxd
 			toy = made;
 			if (ByWindow)
 			{
-				// Out of a side window, over the shoulder through the rear window, or dropped through the rear-view mirror.
-				Windshield.RegisterThrowable(made, "side,toss,mirror", 0f, (pane, at, velocity) => Launch(made, pane, at, velocity));
+				// Out of a wound-down door window.
+				WindowThrow watch = go.AddComponent<WindowThrow>();
+				watch.Item = made;
+				watch.OnThrown = (window, at, velocity) => Launch(made, window, at, velocity);
 			}
 		}
 
@@ -289,7 +295,7 @@ namespace Rcxd
 			return track == null || (track.raceStarted && !RaceTracker.Ended);
 		}
 
-		/// <summary>The framework says the toy went out of the car: it becomes an RC car on the road there.</summary>
+		/// <summary>The toy went out of the car: it becomes an RC car on the road there.</summary>
 		private void Launch(RcToy thrown, string pane, Vector3 at, Vector3 velocity)
 		{
 			if (thrown == null || thrown != toy)
@@ -311,11 +317,11 @@ namespace Rcxd
 			}
 		}
 
-		/// <summary>Without windows to throw it from (no Windshield): a right-click on the toy sends it out on the road just ahead
+		/// <summary>Without windows to throw it from (no Slap Pack, or a body it skips): a right-click on the toy sends it out on the road just ahead
 		/// of the car, going a little faster than you.</summary>
 		internal void RightClicked(RcToy clicked)
 		{
-			if (ByWindow || clicked == null || clicked != toy || summoning || !RaceLive())
+			if (!NoWindowsNow || clicked == null || clicked != toy || summoning || !RaceLive())
 			{
 				return;
 			}
@@ -344,7 +350,7 @@ namespace Rcxd
 
 	/// <summary>
 	/// The RC car in the cockpit. It sits stuck in its crate until it is pulled out, then it is carried like a magazine. The
-	/// Windshield watches it for a throw out of an open window; dropped anywhere else, it goes back into its crate.
+	/// <see cref="WindowThrow"/> watches it for a throw out of an open door window; dropped anywhere else, it goes back into its crate.
 	/// </summary>
 	internal class RcToy : FallingObject
 	{

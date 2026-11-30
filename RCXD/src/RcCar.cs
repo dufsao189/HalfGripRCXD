@@ -40,7 +40,7 @@ namespace Rcxd
 		private Transform[] wheels;
 		private AudioSource motor;
 
-		/// <summary>A new RC car outside the player's car at <paramref name="at"/>, flying at <paramref name="velocity"/> (from Windshield).</summary>
+		/// <summary>A new RC car outside the player's car at <paramref name="at"/>, flying at <paramref name="velocity"/> (out of a window, or right-clicked ahead).</summary>
 		public static void Spawn(Vector3 at, Vector3 velocity)
 		{
 			CarControllerNew player = PlayerCar();
